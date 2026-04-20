@@ -1,82 +1,137 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import AnimateOnScroll from "./AnimateOnScroll";
+
+const steps = [
+  {
+    num: "01",
+    title: "Diagnóstico gratuito",
+    desc: "Analizamos tu operación, identificamos oportunidades y diseñamos una estrategia de IA a la medida de tu negocio.",
+  },
+  {
+    num: "02",
+    title: "Implementación guiada",
+    desc: "Nuestro equipo configura, integra y ajusta la solución. Tú no necesitas saber de tecnología — nosotros nos encargamos.",
+  },
+  {
+    num: "03",
+    title: "Resultados medibles",
+    desc: "Monitoreo continuo, optimización y soporte. Ves el impacto desde la primera semana con métricas claras.",
+    highlighted: true,
+  },
+];
+
 export default function HowItWorks() {
+  const [activeStep, setActiveStep] = useState(-1);
+  const stepsRef = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    const observers: IntersectionObserver[] = [];
+
+    stepsRef.current.forEach((el, i) => {
+      if (!el) return;
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            setActiveStep((prev) => Math.max(prev, i));
+          }
+        },
+        { threshold: 0.5 }
+      );
+      observer.observe(el);
+      observers.push(observer);
+    });
+
+    return () => observers.forEach((o) => o.disconnect());
+  }, []);
+
   return (
-    <section
-      id="cómo-funciona"
-      className="flex flex-col items-center gap-12 px-6 sm:px-12 lg:px-[120px] py-20 bg-[#F5F0E8]"
-    >
-      <h2 className="font-[var(--font-jakarta)] text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0A0E1A] text-center max-w-[700px]">
-        De cero a tu primer agente en 3 pasos
-      </h2>
+    <section className="py-20 px-6 sm:px-12 lg:px-[120px] bg-[#06060f]">
+      <AnimateOnScroll>
+        <h2 className="font-[var(--font-syne)] text-2xl sm:text-3xl lg:text-4xl font-bold text-white text-center max-w-[700px] mx-auto mb-4">
+          Así trabajamos contigo
+        </h2>
+        <p className="font-[var(--font-space)] text-base text-[#647080] text-center max-w-[500px] mx-auto mb-16">
+          Un proceso claro, sin sorpresas, con resultados desde el primer mes.
+        </p>
+      </AnimateOnScroll>
 
-      <div className="w-full max-w-[1200px]">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-          {/* Step 1 */}
-          <div className="relative bg-white border border-[#DDD8D0] rounded-2xl p-7 space-y-4">
-            <span className="font-[var(--font-jakarta)] text-[80px] lg:text-[96px] font-extrabold leading-none text-[#0A0E1A18]">
-              01
-            </span>
-            <h3 className="font-[var(--font-jakarta)] text-lg lg:text-xl font-bold text-[#0A0E1A]">
-              Configura tu agente
-            </h3>
-            <p className="font-[var(--font-inter)] text-sm text-[#647080] leading-relaxed">
-              Describes tu negocio, objetivos y tono. Sin una línea de código.
-            </p>
-            {/* Connector dot - right side */}
+      <div className="max-w-[700px] mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {steps.map((step, i) => (
             <div
-              className="hidden md:block absolute -right-[18px] top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#00C2D1] z-10"
-              style={{ boxShadow: "0 0 10px #00C2D1BB" }}
-            />
-          </div>
+              key={i}
+              ref={(el) => { stepsRef.current[i] = el; }}
+              className="relative"
+            >
+              <div
+                className={`rounded-2xl p-6 h-full transition-all duration-500 ${
+                  step.highlighted && i <= activeStep
+                    ? "border border-[#00C2D140]"
+                    : "border border-[#ffffff10]"
+                }`}
+                style={{
+                  opacity: i <= activeStep ? 1 : 0.25,
+                  background: step.highlighted && i <= activeStep
+                    ? "radial-gradient(ellipse at center, #00C2D108, transparent), #0a0a18"
+                    : "#0a0a18",
+                  boxShadow: step.highlighted && i <= activeStep
+                    ? "0 0 24px #00C2D115"
+                    : "none",
+                }}
+              >
+                {/* Number */}
+                <div
+                  className="w-10 h-10 rounded-xl flex items-center justify-center mb-5 transition-all duration-500"
+                  style={{
+                    background: i <= activeStep
+                      ? step.highlighted ? "#00C2D1" : "#00C2D120"
+                      : "#ffffff08",
+                    border: `1px solid ${i <= activeStep ? "#00C2D160" : "#ffffff10"}`,
+                    boxShadow: i <= activeStep ? "0 0 16px #00C2D130" : "none",
+                  }}
+                >
+                  <span
+                    className="font-[var(--font-syne)] text-xs font-bold transition-colors duration-500"
+                    style={{
+                      color: step.highlighted && i <= activeStep ? "#06060f" : i <= activeStep ? "#00C2D1" : "#ffffff25",
+                    }}
+                  >
+                    {step.num}
+                  </span>
+                </div>
 
-          {/* Step 2 */}
-          <div className="relative bg-white border border-[#DDD8D0] rounded-2xl p-7 space-y-4">
-            {/* Connector line - left */}
-            <div className="hidden md:block absolute -left-[14px] top-1/2 -translate-y-1/2 w-[14px] h-[2px] bg-[#00C2D155]" />
-            {/* Connector line - right */}
-            <div className="hidden md:block absolute -right-[14px] top-1/2 -translate-y-1/2 w-[14px] h-[2px] bg-[#00C2D155]" />
-            <span className="font-[var(--font-jakarta)] text-[80px] lg:text-[96px] font-extrabold leading-none text-[#0A0E1A18]">
-              02
-            </span>
-            <h3 className="font-[var(--font-jakarta)] text-lg lg:text-xl font-bold text-[#0A0E1A]">
-              Conéctalo a tus herramientas
-            </h3>
-            <p className="font-[var(--font-inter)] text-sm text-[#647080] leading-relaxed">
-              CRM, calendario, WhatsApp. Más de 500 integraciones nativas.
-            </p>
-            {/* Connector dot - right side */}
-            <div
-              className="hidden md:block absolute -right-[18px] top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#00C2D1] z-10"
-              style={{ boxShadow: "0 0 10px #00C2D1BB" }}
-            />
-          </div>
+                {step.highlighted && i <= activeStep && (
+                  <div className="flex items-center gap-1.5 bg-[#00C2D1] rounded-full px-3 py-1 w-fit mb-3">
+                    <div className="w-1.5 h-1.5 rounded-full bg-[#06060f]" />
+                    <span className="font-[var(--font-space)] text-[10px] font-bold text-[#06060f]">
+                      Resultado garantizado
+                    </span>
+                  </div>
+                )}
 
-          {/* Step 3 - Highlighted */}
-          <div
-            className="relative rounded-2xl p-7 space-y-4 border border-[#00C2D140]"
-            style={{
-              background:
-                "radial-gradient(ellipse at center, #00C2D115, transparent), #060A14",
-              boxShadow: "0 0 20px #00C2D130",
-            }}
-          >
-            {/* Connector line - left */}
-            <div className="hidden md:block absolute -left-[14px] top-1/2 -translate-y-1/2 w-[14px] h-[2px] bg-[#00C2D155]" />
-            <span className="font-[var(--font-jakarta)] text-[80px] lg:text-[96px] font-extrabold leading-none text-[#FFFFFF14]">
-              03
-            </span>
-            <div className="flex items-center gap-1.5 bg-[#00C2D1] rounded-full px-3 py-1 w-fit">
-              <div className="w-1.5 h-1.5 rounded-full bg-[#0A0E1A]" />
-              <span className="font-[var(--font-inter)] text-[11px] font-bold text-[#0A0E1A]">
-                Resultado garantizado
-              </span>
+                <h3 className="font-[var(--font-syne)] text-lg font-bold text-white mb-2">
+                  {step.title}
+                </h3>
+                <p className="font-[var(--font-space)] text-sm text-[#a0aabb] leading-relaxed">
+                  {step.desc}
+                </p>
+              </div>
+
+              {/* Connector line (desktop only, not on last) */}
+              {i < steps.length - 1 && (
+                <div
+                  className="hidden md:block absolute top-1/2 -right-3 w-6 h-[2px] transition-all duration-500"
+                  style={{
+                    background: i < activeStep
+                      ? "linear-gradient(90deg, #00C2D1, #00C2D140)"
+                      : "#ffffff10",
+                  }}
+                />
+              )}
             </div>
-            <h3 className="font-[var(--font-jakarta)] text-lg lg:text-[22px] font-bold text-white">
-              El agente empieza a trabajar
-            </h3>
-            <p className="font-[var(--font-inter)] text-sm text-[#FFFFFFAA] leading-relaxed">
-              Llama, califica, agenda y registra. Tú solo ves los resultados.
-            </p>
-          </div>
+          ))}
         </div>
       </div>
     </section>

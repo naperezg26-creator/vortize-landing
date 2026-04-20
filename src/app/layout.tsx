@@ -1,23 +1,28 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Inter } from "next/font/google";
+import { Syne, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
+const syne = Syne({
   subsets: ["latin"],
-  variable: "--font-jakarta",
-  weight: ["500", "600", "700", "800"],
+  variable: "--font-syne",
+  weight: ["600", "700", "800"],
 });
 
-const inter = Inter({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-space",
   weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "Vortize - Agentes de Voz IA para Pymes",
+  title: "Vortize — Consultora de Implementación de IA para Pymes",
   description:
-    "Agentes de voz con IA que contactan, gestionan y agendan por ti. Las 24 horas, sin bajas, sin excusas.",
+    "Implementamos inteligencia artificial que transforma tu negocio. Agentes de voz, chat y dashboards inteligentes para pymes latinoamericanas.",
+  openGraph: {
+    title: "Vortize — Implementamos IA que transforma tu negocio",
+    description: "Consultora de implementación de IA para pymes. Automatiza procesos, reduce costos y toma mejores decisiones.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
@@ -27,7 +32,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es">
-      <body className={`${jakarta.variable} ${inter.variable} antialiased`}>
+      <body className={`${syne.variable} ${spaceGrotesk.variable} antialiased bg-[#06060f]`}>
         {children}
       </body>
     </html>

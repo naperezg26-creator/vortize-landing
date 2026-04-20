@@ -1,63 +1,149 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 
+const navLinks = [
+  { label: "Soluciones", href: "#casos" },
+  { label: "Por qué Vortize", href: "#beneficios" },
+  { label: "FAQ", href: "#faq" },
+  { label: "Contacto", href: "#contacto" },
+];
+
 export default function Navbar() {
-  const links = ["Demostración", "Beneficios", "Cómo funciona", "Agentes", "FAQ"];
-  const [open, setOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isGlass, setIsGlass] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsGlass(window.scrollY > 50);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return (
-    <nav className="relative bg-[#F5F0E8]">
-      <div className="flex items-center justify-between px-6 sm:px-12 h-[72px]">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-[#00C2D1]" />
-          <span className="font-[var(--font-jakarta)] text-lg font-bold text-[#0A0E1A] tracking-tight">
-            VORTIZE
-          </span>
-        </div>
-
-        {/* Desktop links */}
-        <div className="hidden md:flex items-center gap-8">
-          {links.map((link) => (
-            <a
-              key={link}
-              href={`#${link.toLowerCase().replace(/ /g, "-")}`}
-              className="font-[var(--font-inter)] text-sm text-[#647080] hover:text-[#0A0E1A] transition-colors"
+    <nav
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        isGlass
+          ? "backdrop-blur-xl bg-[#06060f]/80 border-b border-white/5"
+          : "bg-[#06060f]"
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+          {/* Logo */}
+          <a href="#" className="flex items-center gap-3">
+            <div className="w-7 h-7 rounded-sm bg-[#00C2D1]" />
+            <span
+              className="text-white text-lg font-bold tracking-widest"
+              style={{ fontFamily: "var(--font-syne)" }}
             >
-              {link}
-            </a>
-          ))}
-        </div>
+              VORTIZE
+            </span>
+          </a>
 
-        <div className="flex items-center gap-3">
-          <button className="font-[var(--font-inter)] text-sm font-semibold text-[#0A0E1A] bg-[#00C2D1] rounded-lg px-5 py-2.5 hover:bg-[#00b0be] transition-colors">
-            Login
-          </button>
+          {/* Desktop Links */}
+          <ul className="hidden md:flex items-center gap-8">
+            {navLinks.map((link) => (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  className="text-sm transition-colors duration-200 hover:text-white"
+                  style={{
+                    fontFamily: "var(--font-space)",
+                    color: "#647080",
+                  }}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          {/* Desktop CTAs */}
+          <div className="hidden md:flex items-center gap-3">
+            <a
+              href="https://app.vortize.com/login"
+              className="inline-block px-4 py-2 rounded-lg text-sm font-semibold transition-colors duration-200 hover:text-white border border-[#ffffff15] hover:border-[#ffffff30]"
+              style={{
+                fontFamily: "var(--font-space)",
+                color: "#a0aabb",
+              }}
+            >
+              Login
+            </a>
+            <a
+              href="#contacto"
+              className="inline-block px-5 py-2 rounded-lg text-sm font-bold transition-opacity duration-200 hover:opacity-90"
+              style={{
+                fontFamily: "var(--font-space)",
+                backgroundColor: "#00C2D1",
+                color: "#06060f",
+              }}
+            >
+              Agendar consulta
+            </a>
+          </div>
+
+          {/* Mobile Hamburger */}
           <button
-            className="md:hidden text-[#0A0E1A]"
-            onClick={() => setOpen(!open)}
+            className="md:hidden text-white p-1"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+            aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
           >
-            {open ? <X size={24} /> : <Menu size={24} />}
+            {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </div>
 
-      {/* Mobile menu */}
-      {open && (
-        <div className="md:hidden absolute top-[72px] left-0 right-0 bg-[#F5F0E8] border-t border-[#DDD8D0] px-6 py-4 space-y-3 z-50">
-          {links.map((link) => (
+      {/* Mobile Menu */}
+      <div
+        className={`md:hidden overflow-hidden transition-all duration-300 ${
+          isMenuOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+        }`}
+      >
+        <div className="bg-[#06060f]/95 backdrop-blur-xl border-t border-white/5 px-6 pb-6 pt-4 flex flex-col gap-4">
+          {navLinks.map((link) => (
             <a
-              key={link}
-              href={`#${link.toLowerCase().replace(/ /g, "-")}`}
-              onClick={() => setOpen(false)}
-              className="block font-[var(--font-inter)] text-sm text-[#647080] hover:text-[#0A0E1A] transition-colors"
+              key={link.href}
+              href={link.href}
+              className="text-sm transition-colors duration-200 hover:text-white"
+              style={{
+                fontFamily: "var(--font-space)",
+                color: "#647080",
+              }}
+              onClick={() => setIsMenuOpen(false)}
             >
-              {link}
+              {link.label}
             </a>
           ))}
+          <a
+            href="https://app.vortize.com/login"
+            className="inline-block text-center mt-2 px-5 py-2 rounded-lg text-sm font-semibold border border-[#ffffff15] transition-colors duration-200 hover:text-white"
+            style={{
+              fontFamily: "var(--font-space)",
+              color: "#a0aabb",
+            }}
+            onClick={() => setIsMenuOpen(false)}
+          >
+            Login
+          </a>
+          <a
+            href="#contacto"
+            className="inline-block text-center px-5 py-2 rounded-lg text-sm font-bold transition-opacity duration-200 hover:opacity-90"
+            style={{
+              fontFamily: "var(--font-space)",
+              backgroundColor: "#00C2D1",
+              color: "#06060f",
+            }}
+            onClick={() => setIsMenuOpen(false)}
+          >
+            Agendar consulta
+          </a>
         </div>
-      )}
+      </div>
     </nav>
   );
 }
